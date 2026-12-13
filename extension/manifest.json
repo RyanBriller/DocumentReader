@@ -1,0 +1,62 @@
+{
+  "manifest_version": 3,
+  "name": "RMFS Document Reader",
+  "version": "0.1.19",
+  "description": "Review and crop IDs and certificates in a floating reader on FSP. Fill reviewed fields and attach the original file; no automatic save.",
+  "action": {
+    "default_title": "Open Document Reader",
+    "default_icon": {
+      "16": "icons/reader-16.png",
+      "32": "icons/reader-32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self' http://127.0.0.1:8766; object-src 'none'; frame-src 'none'; base-uri 'none'"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "reader.html",
+        "reader.css",
+        "reader.js",
+        "crop.js",
+        "file-wire.js"
+      ],
+      "matches": [
+        "https://*.flightschedulepro.com/*",
+        "https://flightschedulepro.com/*"
+      ]
+    }
+  ],
+  "icons": {
+    "16": "icons/reader-16.png",
+    "32": "icons/reader-32.png",
+    "48": "icons/reader-48.png",
+    "128": "icons/reader-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://app.flightschedulepro.com/*"
+      ],
+      "js": [
+        "file-wire.js",
+        "form-fill.js",
+        "overlay.js",
+        "form-button.js",
+        "native-upload.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

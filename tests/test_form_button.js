@@ -1,0 +1,10 @@
+const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+let button=null,note=null,opened=0,observe,disconnected=0;
+const anchor={append:b=>{if(b.dataset.rmfsReaderError)note=b;else button=b;}};
+const target={querySelector:s=>s==='[data-rmfs-auto-fill]'?button:s==='[data-rmfs-reader-error]'?note:anchor};
+const ctx={RMFSFormFill:{findTarget:k=>k==='photo_id'?target:null},RMFSOpenReader:()=>opened++,document:{documentElement:{},querySelectorAll:()=>button?[button]:[],createElement:()=>({dataset:{},style:{},setAttribute(){},remove(){button=null},addEventListener:(n,f)=>{ctx.click=f;}})},MutationObserver:class{constructor(fn){observe=fn}observe(){}disconnect(){disconnected++}},requestAnimationFrame:f=>f()};
+const code=fs.readFileSync(path.join(__dirname,'../extension/form-button.js'),'utf8');vm.runInNewContext(code,ctx);
+assert.equal(button.type,'button');assert.equal(button.textContent,'Auto Fill');const first=button;observe();assert.equal(first,button);vm.runInNewContext(code,ctx);assert.notEqual(first,button);assert.equal(disconnected,1);
+ctx.click({preventDefault(){},stopPropagation(){}});assert.equal(opened,1);
+ctx.RMFSOpenReader=()=>{throw Error('Reconnect this page')};ctx.click({preventDefault(){},stopPropagation(){}});assert.equal(note.textContent,'Reconnect this page');
+console.log('Auto Fill checks passed: replaces stale buttons, disconnects observer, opens once, displays runtime errors.');
