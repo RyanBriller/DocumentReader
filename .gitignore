@@ -1,0 +1,7 @@
+extension/connection.json
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*.log
+.DS_Store
